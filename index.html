@@ -120,6 +120,7 @@ tr.tot td.n{color:var(--accent)}
       </label>
       <label>Tax year
         <select id="year">
+          <option value="2027">2027</option>
           <option value="2026" selected>2026</option>
           <option value="2025">2025</option>
         </select>
@@ -152,10 +153,10 @@ tr.tot td.n{color:var(--accent)}
     <div class="big"><span class="v" id="net">—</span><span class="u" id="pct">—</span></div>
     <div class="line" id="heroline">—</div>
     <div class="tiles">
-      <div class="tile"><b id="taxtot">—</b><span>Total taxes</span></div>
       <div class="tile"><b id="tfed">—</b><span>Federal</span></div>
       <div class="tile"><b id="tfica">—</b><span>Soc Sec + Medicare</span></div>
-      <div class="tile"><b id="tlocal">—</b><span>Ohio + school</span></div>
+      <div class="tile"><b id="tohio">—</b><span>Ohio</span></div>
+      <div class="tile"><b id="tsd">—</b><span>School district</span></div>
       <div class="tile"><b id="t401">—</b><span>Pre-tax 401(k)</span></div>
       <div class="tile"><b id="troth">—</b><span>Roth 401(k)</span></div>
     </div>
@@ -198,7 +199,7 @@ const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFi
 const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
 const fmt=x=>'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const f0=x=>'$'+Math.round(x).toLocaleString('en-US');
-const SS_BASE={2012:110100,2013:113700,2014:117000,2015:118500,2016:118500,2017:127200,2018:128400,2019:132900,2020:137700,2021:142800,2022:147000,2023:160200,2024:168600,2025:176100,2026:184500};
+const SS_BASE={2012:110100,2013:113700,2014:117000,2015:118500,2016:118500,2017:127200,2018:128400,2019:132900,2020:137700,2021:142800,2022:147000,2023:160200,2024:168600,2025:176100,2026:184500,2027:192300};
 
 // Older checks taxed as a regular paycheck (Married, 0 allowances), using the mid-2014 tables
 function fedRegular2014(w){
@@ -255,12 +256,11 @@ function row(label,how,val,cls=''){
 function render(){
   const o=read(), c=calc(o);
   $('net').textContent=fmt(c.net);
-  $('taxtot').textContent=f0(c.taxes);
   $('pct').textContent=o.bonus?(c.net/o.bonus*100).toFixed(1)+'% kept':'';
-  $('heroline').textContent=preset&&preset.d?`Loaded from your ${preset.d} stub, which paid ${fmt(preset.net)}`:`From a ${fmt(o.bonus)} bonus, tax year ${o.year}`;
+  $('heroline').textContent=preset&&preset.d?`Loaded from your ${preset.d} stub, which paid ${fmt(preset.net)}`:`${f0(c.taxes)} in taxes from a ${fmt(o.bonus)} bonus · tax year ${o.year}`;
   $('t401').textContent=f0(c.pre); $('troth').textContent=f0(c.roth);
   $('tfed').textContent=f0(c.fed); $('tfica').textContent=f0(c.ss+c.med);
-  $('tlocal').textContent=f0(c.oh+c.sd);
+  $('tohio').textContent=f0(c.oh); $('tsd').textContent=f0(c.sd);
   const brk=num($('brk').value), owedEl=$('owedrow');
   if(o.fedMode==='regular2014'){owedEl.hidden=true}else{
     owedEl.hidden=false;
@@ -378,7 +378,7 @@ $('histfold').addEventListener('toggle',()=>{$('histchev').textContent=$('histfo
 function clearPreset(){preset=null;document.querySelectorAll('tr.pick.sel').forEach(r=>r.classList.remove('sel'))}
 $('brk').addEventListener('change',render);
 $('stubfold').addEventListener('toggle',()=>{$('stubchev').textContent=$('stubfold').open?'Hide':'Show'});
-$('year').addEventListener('change',()=>{clearPreset();$('ohr').value=$('year').value==='2026'?'2.75':'3.5';render()});
+$('year').addEventListener('change',()=>{clearPreset();$('ohr').value=+$('year').value>=2026?'2.75':'3.5';render()});
 // Select the whole value on focus so typing replaces it
 document.querySelectorAll('input[type=text]').forEach(i=>{
   let fresh=false;
